@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Name#adfixes` returns the prefixes and suffixes removed from a name, so
+  callers can tell which legal form an organisation name carried, e.g.
+  `NameTamer['Acme Holdings Ltd', contact_type: :organization].adfixes`
+  returns `{ prefix: [], suffix: ['Ltd'] }`.
+- Recognition of the UK organisation suffixes `Community Interest Company`,
+  `C.I.C.` and `Public Limited Company`.
 - Recognition of 24 additional unhyphenated compound family surnames, ensuring
   every surname component is retained in simplified names and slugs.
 

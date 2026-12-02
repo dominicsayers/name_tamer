@@ -110,6 +110,52 @@ describe NameTamer::Name do
     end
   end
 
+  describe '#adfixes' do
+    def adfixes_of(name, contact_type = :organization)
+      described_class.new(name, contact_type: contact_type).adfixes
+    end
+
+    it 'returns the suffix removed from an organisation name' do
+      expect(adfixes_of('Acme Holdings Ltd')).to eq(prefix: [], suffix: ['Ltd'])
+    end
+
+    it 'returns the prefix removed from an organisation name' do
+      expect(adfixes_of('P.T. Acme')).to eq(prefix: ['P.T.'], suffix: [])
+    end
+
+    it 'returns a multi-word suffix as one entry' do
+      expect(adfixes_of('Acme Pte. Ltd.')[:suffix]).to eq(['Pte. Ltd.'])
+    end
+
+    it 'returns empty lists when nothing was removed' do
+      expect(adfixes_of('Acme')).to eq(prefix: [], suffix: [])
+    end
+
+    it 'returns the suffix removed from the family name of a personal name' do
+      expect(adfixes_of('Smith, John, Jr.', :person)).to eq(prefix: [], suffix: ['Jr.'])
+    end
+
+    it 'does not let callers change the stored adfixes' do
+      name = described_class.new('Acme Holdings Ltd', contact_type: :organization)
+      name.adfixes[:suffix].clear
+      expect(name.adfixes[:suffix]).to eq(['Ltd'])
+    end
+  end
+
+  describe 'UK organisation suffixes' do
+    {
+      'Acme Community Interest Company' => 'Community Interest Company',
+      'Acme C.I.C.' => 'C.I.C.',
+      'Acme CIC' => 'CIC',
+      'Acme Public Limited Company' => 'Public Limited Company',
+    }.each do |name, suffix|
+      it "removes the suffix from #{name}" do
+        parsed = described_class.new(name, contact_type: :organization)
+        expect([parsed.nice_name, parsed.adfixes[:suffix]]).to eq(['Acme', [suffix]])
+      end
+    end
+  end
+
   describe 'iteration' do
     it 'iterates through the significant words of a name' do
       words = []

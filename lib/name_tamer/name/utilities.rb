@@ -33,6 +33,8 @@ module NameTamer
 
         return name_part unless @adfix_found
 
+        @adfixes[adfix_type] << parts[1].strip
+
         # If we've found a diagnostic adfix then set the contact type
         self.contact_type = ct
 
