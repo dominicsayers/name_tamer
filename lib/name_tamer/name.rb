@@ -70,6 +70,13 @@ module NameTamer
       @array ||= slug.split(SLUG_DELIMITER)
     end
 
+    # The prefixes and suffixes removed when making the nice name, outermost
+    # first, e.g. "Acme Holdings Ltd" -> { prefix: [], suffix: ['Ltd'] }
+    def adfixes
+      nice_name # make sure we've removed the adfixes
+      @adfixes.transform_values(&:dup)
+    end
+
     def contact_type
       nice_name # make sure we've done the bit which infers contact_type
       contact_type_best_effort
@@ -104,6 +111,7 @@ module NameTamer
       @remainder = nil
 
       @adfix_found = false
+      @adfixes = { prefix: [], suffix: [] }
     end
   end
 end
