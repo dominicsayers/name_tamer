@@ -102,18 +102,25 @@ To cut a release:
    change since the last release is listed.
 4. Run `bundle install` so `Gemfile.lock` picks up the new gem version.
 5. Run the checks locally: `bin/rspec && bin/rubocop`.
-6. Commit and push:
+6. Commit on a branch and open a pull request. A repository ruleset
+   forbids pushing to `main` directly:
 
    ```sh
+   git switch -c chore/release-v1.2.3
    git commit -am 'chore: prepare for release v1.2.3'
-   git push
+   git push -u origin chore/release-v1.2.3
+   gh pr create --fill
    ```
 
-7. Wait for CI on `main` to pass, then tag the release commit and push the
-   tag:
+7. Wait for CI on the pull request to pass, then merge it. Update your
+   local `main`, check that `HEAD` is the merged commit (a squash merge
+   creates a new commit, so don't tag your branch commit), then tag it and
+   push the tag. Use an annotated tag (`-m`); some git configurations refuse
+   a tag without a message:
 
    ```sh
-   git tag v1.2.3
+   git switch main && git pull
+   git tag -m 'v1.2.3' v1.2.3
    git push origin v1.2.3
    ```
 
